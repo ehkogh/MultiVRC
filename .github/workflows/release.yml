@@ -84,7 +84,7 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=$version" "/DNumericVersion=$($version.Split('-')[0])" "/DPublishDir=$PWD\publish" installer\MultiVRC.iss
           if ($LASTEXITCODE) { throw 'Inno Setup failed' }
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         if: needs.linux.result == 'success'
         with:
           name: linux
