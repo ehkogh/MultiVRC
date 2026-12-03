@@ -27,9 +27,22 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         && (name.Equals(OfficialExecutable, StringComparison.OrdinalIgnoreCase)
             || name.Equals("start_protected_game.exe", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// How long a session may go without the game appearing before it counts as over. launch.exe
+    /// hands off to Easy Anti-Cheat and exits, and the game only starts once EAC is up (longer on
+    /// a first run, when EAC installs its service).
+    /// </summary>
+    private static readonly TimeSpan StartupGrace = TimeSpan.FromMinutes(3);
+
+    /// <summary>Programs in a game folder that start or follow the game but aren't it.</summary>
+    private static readonly HashSet<string> NotTheGame =
+        new(["launch", "start_protected_game", "install", "UnityCrashHandler64", "UnityCrashHandler32"], StringComparer.OrdinalIgnoreCase);
+
     private Timer? _watch;
     private DateTimeOffset _startedAt;
     private string? _extraProcessName;
+    private string[] _gameNames = [];
+    private bool _gameSeen;
     private Process? _launched;
     private readonly IGameStarter _starter = starter ?? new WindowsStarter();
 
@@ -37,7 +50,7 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
 
     public event Action? Changed;
 
-    private IEnumerable<string> Names => GameProcessNames.Append(_extraProcessName).OfType<string>();
+    private IEnumerable<string> Names => GameProcessNames.Concat(_gameNames).Append(_extraProcessName).OfType<string>();
 
     public bool AnyGameRunning() => !simulate && (_launched is { HasExited: false } || GameProcesses.Find(Names).Any());
 
@@ -50,6 +63,8 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
             Running = instance;
             _startedAt = swap.StartedAt;
             _extraProcessName = Path.GetFileNameWithoutExtension(ExecutableOf(instance));
+            _gameNames = GameNamesOf(instance);
+            _gameSeen = true;
             _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
             return $"{instance.Name} is still running; its data goes back when it closes.";
         }
@@ -102,6 +117,8 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         Running = instance;
         _startedAt = DateTimeOffset.UtcNow;
         _extraProcessName = Path.GetFileNameWithoutExtension(exe);
+        _gameNames = GameNamesOf(instance);
+        _gameSeen = false;
         instance.LastPlayedAt = _startedAt;
         library.SaveInstance(instance);
         _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2));
@@ -123,9 +140,31 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         return Path.GetRelativePath(game, Library.InsideGame(game, named));
     }
 
+    /// <summary>
+    /// The names the game itself can run under: every program in the instance's game folder (a
+    /// server's renamed exe, VRChat.exe under EAC) except launchers and helpers.
+    /// </summary>
+    public string[] GameNamesOf(Instance instance)
+    {
+        var game = library.Paths.InstanceGame(instance.Id);
+        var names = Directory.Exists(game)
+            ? Directory.EnumerateFiles(game, "*.exe").Select(Path.GetFileNameWithoutExtension).OfType<string>()
+            : [];
+        return [.. names.Concat(["VRChat", "VRChatML"]).Where(n => !NotTheGame.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     private void Check()
     {
-        if (Running is null || AnyGameRunning()) return;
+        if (Running is null) return;
+        // The game itself: once it has been seen, the session ends when it's gone.
+        if (GameProcesses.Find(_gameNames).Any())
+        {
+            _gameSeen = true;
+            return;
+        }
+        // Still starting: launch.exe / EAC running, or the game not up yet. Data stays swapped in.
+        if (AnyGameRunning()) return;
+        if (!_gameSeen && DateTimeOffset.UtcNow - _startedAt < StartupGrace) return;
         End();
     }
 

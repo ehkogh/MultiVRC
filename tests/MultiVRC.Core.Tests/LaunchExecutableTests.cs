@@ -68,5 +68,19 @@ public sealed class LaunchExecutableTests : IDisposable
         Assert.Equal(["--mine", "--new-flag"], saved.Arguments);
     }
 
+    [Fact]
+    public async Task A_session_watches_the_game_under_any_name_in_its_folder_but_not_the_launchers()
+    {
+        var instance = await _library.CreateInstanceAsync("Modded", FakeBuild().Id,
+            new Template { Id = "s", Name = "S", Kind = InstanceKind.Modded, Executable = "launch.exe" });
+        using var runner = new GameRunner(_library, new PrefixIsolation(_paths, Path.Combine(_root, "Pictures")), simulate: true);
+
+        var names = runner.GameNamesOf(instance);
+        Assert.Contains("VRChatBE", names);
+        Assert.Contains("VRChat", names);
+        Assert.DoesNotContain("launch", names);
+        Assert.DoesNotContain("start_protected_game", names);
+    }
+
     public void Dispose() => FileLinks.DeleteTree(_root);
 }
