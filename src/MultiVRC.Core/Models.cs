@@ -52,6 +52,12 @@ public sealed class Instance
 
     public List<string> Arguments { get; set; } = [];
 
+    /// <summary>
+    /// The arguments the template gave last time it was applied, so an update can tell them from
+    /// ones the player added. Null for instances made before 0.2.1.
+    /// </summary>
+    public List<string>? TemplateArguments { get; set; }
+
     public bool ShareCache { get; set; }
 
     public string Accent { get; set; } = "#3fb68b";

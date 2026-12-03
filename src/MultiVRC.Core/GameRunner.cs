@@ -7,8 +7,6 @@ public enum LaunchMode
     Normal,
 
     Desktop,
-
-    WithoutAntiCheat,
 }
 
 public sealed class GameRunner(Library library, IIsolation isolation, bool simulate = false, IGameStarter? starter = null) : IDisposable
@@ -16,6 +14,18 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
     private static readonly TimeSpan SimulatedSession = TimeSpan.FromSeconds(20);
 
     private static readonly string[] GameProcessNames = ["VRChat", "VRChatML", "start_protected_game"];
+
+    /// <summary>
+    /// What every official instance starts through, always: VRChat's own launcher, which brings the
+    /// game up under Easy Anti-Cheat. Never start_protected_game.exe directly, and never VRChat.exe.
+    /// </summary>
+    public const string OfficialExecutable = "launch.exe";
+
+    /// <summary>Executables that start the game under Easy Anti-Cheat (Proton needs its EAC runtime for these).</summary>
+    public static bool StartsAntiCheat(string exe) =>
+        Path.GetFileName(exe) is var name
+        && (name.Equals(OfficialExecutable, StringComparison.OrdinalIgnoreCase)
+            || name.Equals("start_protected_game.exe", StringComparison.OrdinalIgnoreCase));
 
     private Timer? _watch;
     private DateTimeOffset _startedAt;
@@ -39,7 +49,7 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
             if (library.FindInstance(swap.InstanceId) is not { } instance) return null;
             Running = instance;
             _startedAt = swap.StartedAt;
-            _extraProcessName = Path.GetFileNameWithoutExtension(instance.Executable);
+            _extraProcessName = Path.GetFileNameWithoutExtension(ExecutableOf(instance));
             _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
             return $"{instance.Name} is still running; its data goes back when it closes.";
         }
@@ -68,9 +78,9 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         }
 
         var game = library.Paths.InstanceGame(instance.Id);
-        var exe = official && mode != LaunchMode.WithoutAntiCheat && File.Exists(Path.Combine(game, "start_protected_game.exe"))
-            ? "start_protected_game.exe"
-            : play?.Executable is { Length: > 0 } other ? Path.GetRelativePath(game, Library.InsideGame(game, other)) : instance.Executable;
+        var exe = play?.Executable is { Length: > 0 } other && !official
+            ? Path.GetRelativePath(game, Library.InsideGame(game, other))
+            : ExecutableOf(instance);
         var arguments = instance.Arguments.ToList();
         foreach (var argument in play?.Arguments ?? [])
             if (!arguments.Contains(argument, StringComparer.OrdinalIgnoreCase)) arguments.Add(argument);
@@ -81,7 +91,7 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         isolation.Apply(instance);
         try
         {
-            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: exe == "start_protected_game.exe");
+            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: StartsAntiCheat(exe));
         }
         catch
         {
@@ -91,11 +101,26 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
 
         Running = instance;
         _startedAt = DateTimeOffset.UtcNow;
-        _extraProcessName = Path.GetFileNameWithoutExtension(instance.Executable);
+        _extraProcessName = Path.GetFileNameWithoutExtension(exe);
         instance.LastPlayedAt = _startedAt;
         library.SaveInstance(instance);
         _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2));
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The program an instance starts. Official: always <see cref="OfficialExecutable"/>. Modded:
+    /// its template's executable as the template says it now (an instance made before the server
+    /// changed it would otherwise keep the old one), else the one it was made with.
+    /// </summary>
+    public string ExecutableOf(Instance instance)
+    {
+        if (instance.Kind == InstanceKind.Official) return OfficialExecutable;
+        var game = library.Paths.InstanceGame(instance.Id);
+        var named = instance.TemplateId is { } id && library.FindTemplate(id) is { Executable.Length: > 0 } template
+            ? template.Executable
+            : instance.Executable;
+        return Path.GetRelativePath(game, Library.InsideGame(game, named));
     }
 
     private void Check()

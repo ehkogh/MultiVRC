@@ -70,7 +70,6 @@
                                 @if (instance.Kind == InstanceKind.Official)
                                 {
                                     <button class="context-item" @onclick="() => LaunchAsync(LaunchMode.Desktop)"><Icon Name="monitor" Size="15" /> Play in desktop mode</button>
-                                    <button class="context-item" @onclick="() => LaunchAsync(LaunchMode.WithoutAntiCheat)"><Icon Name="shield-off" Size="15" /> Play without anti-cheat</button>
                                 }
                                 @foreach (var play in playModes)
                                 {
@@ -222,7 +221,6 @@
     private static string ModeNote(LaunchMode mode) => mode switch
     {
         LaunchMode.Desktop => " in desktop mode",
-        LaunchMode.WithoutAntiCheat => " without anti-cheat",
         _ => "",
     };
 

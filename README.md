@@ -71,7 +71,7 @@ settings or logins. Built with C# and [Photino.Blazor](https://github.com/trypho
 Using the launcher must never be why someone is banned.
 
 - **Official instances are never modified.** No files are added or changed and nothing is loaded
-  into the game. They start through `start_protected_game.exe`, as Steam starts them.
+  into the game. They always start through VRChat's `launch.exe`, as Steam starts them.
 - **Isolation happens outside the game**, on disk and in the registry, before launch and after
   exit. The game's process is never touched.
 - **One instance runs at a time**, so a modded client never runs beside an official one.

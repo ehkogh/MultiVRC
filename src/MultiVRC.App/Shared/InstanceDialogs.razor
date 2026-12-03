@@ -232,7 +232,11 @@
     private void SetAutoUpdate(bool on) => Save(i => i.AutoUpdate = on, on ? "Updates by itself." : "Asks before updating.");
 
     private Task ReinstallAsync(Template template) =>
-        Messages.TryAsync(() => Task.Run(() => State.Library.ApplyTemplateAsync(_instance!, template)), "Reinstalled its files.");
+        Messages.TryAsync(() => Task.Run(async () =>
+        {
+            await State.Library.ApplyTemplateAsync(_instance!, template);
+            State.Library.SaveInstance(_instance!);
+        }), "Reinstalled its files.");
 
     private static readonly (BackgroundMode Mode, string Label)[] BackgroundModes =
         [(BackgroundMode.Server, "Server's"), (BackgroundMode.Pictures, "My pictures"), (BackgroundMode.VRChatPhotos, "VRChat photos")];
