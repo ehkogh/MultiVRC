@@ -27,7 +27,6 @@
             @if (instance.Kind == InstanceKind.Official)
             {
                 <button class="context-item" disabled="@(State.Runner.Running is not null)" @onclick="() => Do(() => Launch(instance, LaunchMode.Desktop))"><Icon Name="monitor" Size="15" /> Play in desktop mode</button>
-                <button class="context-item" disabled="@(State.Runner.Running is not null)" @onclick="() => Do(() => Launch(instance, LaunchMode.WithoutAntiCheat))"><Icon Name="shield-off" Size="15" /> Play without anti-cheat</button>
             }
             @foreach (var play in State.Library.PlayModesOf(instance))
             {

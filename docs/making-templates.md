@@ -323,8 +323,8 @@ The badge is tied to that exact URL. A template installed from anywhere else sta
 | `downloads` | list | `[]` | See below. |
 | `files` | list | `[]` | `{ "path", "content" }`: text files written into the game folder. |
 | `copies` | list | `[]` | `{ "from", "to", "junction" }`: copies or folder links inside the game folder. |
-| `executable` | text | `"VRChat.exe"` | What to start, relative to the game folder. |
-| `arguments` | list of text | `[]` | Command-line arguments. |
+| `executable` | text | `"VRChat.exe"` | What to start, relative to the game folder. Modded templates only: official instances always start `launch.exe`. Read at every launch, so changing it reaches existing instances without a new `version`. |
+| `arguments` | list of text | `[]` | Command-line arguments. An update replaces the ones the template gave before and keeps any the player added. |
 | `playModes` | list | `[]` | Extra play buttons. See below. |
 | `shareCache` | true/false | `false` | Share one download cache across your server's instances. |
 | `accent` | `#rrggbb` | `"#5b9be0"` | Your colour. |

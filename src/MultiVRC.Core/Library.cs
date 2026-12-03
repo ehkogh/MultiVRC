@@ -74,7 +74,7 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
             Id = JsonFiles.NewId(), Name = name.Trim(), BuildId = build.Id, CreatedAt = DateTimeOffset.UtcNow,
             Kind = template?.Kind ?? InstanceKind.Official,
             TemplateId = template?.Id, Server = template?.Server is { Length: > 0 } server ? server : "VRChat",
-            Executable = template?.Executable ?? "VRChat.exe", Arguments = [.. template?.Arguments ?? []],
+            Executable = template?.Executable ?? "VRChat.exe",
             ShareCache = template?.ShareCache ?? (template?.Kind ?? InstanceKind.Official) == InstanceKind.Official, Accent = template?.Accent ?? "#3fb68b",
             TemplateVersion = template?.Version,
             SortOrder = Instances().Select(i => i.SortOrder).DefaultIfEmpty(-1).Max() + 1,
@@ -103,6 +103,7 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
         if (instance.Kind == InstanceKind.Official && touchesFiles)
             throw new InvalidOperationException("An official instance's files are never changed (Easy Anti-Cheat would flag it). Make the template modded.");
 
+        SyncLaunchOptions(instance, template);
         var game = paths.InstanceGame(instance.Id);
         foreach (var download in template.Downloads)
         {
@@ -140,6 +141,21 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
             if (copy.Junction) { FileLinks.RemoveJunction(to); FileLinks.CreateJunction(to, from); }
             else FileLinks.CopyOwn(from, to);
         }
+    }
+
+    /// <summary>
+    /// Takes the template's executable and arguments as they are now. Arguments the player added
+    /// themselves stay; ones the template used to give and no longer does go.
+    /// </summary>
+    internal static void SyncLaunchOptions(Instance instance, Template template)
+    {
+        if (instance.Kind == InstanceKind.Modded && template.Executable is { Length: > 0 } exe) instance.Executable = exe;
+        var dropped = (instance.TemplateArguments ?? []).Except(template.Arguments, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var arguments = instance.Arguments.Where(a => !dropped.Contains(a)).ToList();
+        foreach (var argument in template.Arguments)
+            if (!arguments.Contains(argument, StringComparer.OrdinalIgnoreCase)) arguments.Add(argument);
+        instance.Arguments = arguments;
+        instance.TemplateArguments = [.. template.Arguments];
     }
 
     public async Task SwitchBuildAsync(Instance instance, string buildId, Template? template, IProgress<string>? progress = null, CancellationToken ct = default)
