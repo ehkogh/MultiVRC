@@ -10,8 +10,8 @@ public sealed class Settings
 
     public bool UpdateLauncher { get; set; } = true;
 
-    /// <summary>On by default on Linux, whose builds only come as pre-releases for now.</summary>
-    public bool LauncherPrereleases { get; set; } = OperatingSystem.IsLinux();
+    /// <summary>Off by default; every release ships for Windows and Linux.</summary>
+    public bool LauncherPrereleases { get; set; }
 
     /// <summary>Linux: the Proton folder to start games with; null for the newest of Valve's.</summary>
     public string? ProtonFolder { get; set; }
@@ -93,6 +93,8 @@ public sealed class LauncherState : IDisposable
         Paths = new LauncherPaths(options.DataDir);
         Paths.EnsureCreated();
         Library = new Library(Paths, http);
+        // Builds left behind (by older versions, or a download whose instance was never made).
+        if (!Demo) _ = Task.Run(() => { try { Library.PruneUnusedBuilds(TimeSpan.FromDays(1)); } catch (IOException) { } catch (UnauthorizedAccessException) { } });
         if (Demo) DemoData.Seed(Paths, Library);
         Settings = JsonFiles.Read<Settings>(Paths.SettingsFile) ?? new Settings();
         if (OperatingSystem.IsWindows())

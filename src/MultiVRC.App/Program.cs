@@ -70,6 +70,29 @@ public static class Program
         var state = app.Services.GetRequiredService<LauncherState>();
         var tray = app.Services.GetRequiredService<Tray>();
         tray.CheckRequested += () => _ = app.Services.GetRequiredService<UpdateService>().CheckAsync(auto: true);
+        // Picked from the tray: in VR if SteamVR is up, else the way it was last started.
+        tray.PlayRequested += id => _ = Task.Run(() =>
+        {
+            var toasts = app.Services.GetRequiredService<Toasts>();
+            if (state.Library.FindInstance(id) is not { } instance) return;
+            if (app.Services.GetRequiredService<UpdateService>().Active?.InstanceId == id)
+            {
+                toasts.Error($"{instance.Name} is updating; start it once that's done.");
+                tray.Notify(NotifyKind.UpdateFailed, $"{instance.Name} can't start yet", "It's updating; start it once that's done.");
+                return;
+            }
+            var (mode, play) = MultiVRC.Core.GameRunner.QuickChoice(instance, state.Library.PlayModesOf(instance), MultiVRC.Core.GameRunner.SteamVRRunning());
+            try
+            {
+                state.Runner.Launch(instance, mode, play);
+                state.NotifyChanged();
+            }
+            catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException)
+            {
+                toasts.Error(e.Message);
+                tray.Notify(NotifyKind.UpdateFailed, $"{instance.Name} didn't start", e.Message);
+            }
+        });
         state.Changed += () => tray.SetStatus(state.Runner.Running is { } playing ? $"Playing {playing.Name}" : null);
         app.MainWindow.RegisterWindowClosingHandler((_, _) =>
         {

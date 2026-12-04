@@ -350,6 +350,12 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 }
 .server-tagline { margin-top: 10px; font-size: 16px; color: #c9d0dc; text-shadow: 0 2px 12px #000a; }
 .server-actions { display: flex; align-items: center; gap: 12px; margin-top: clamp(14px, 3vh, 26px); flex-wrap: wrap; }
+/* Steam's "Last played / Play time": one compact strip at the bottom left. */
+.play-stats { display: flex; align-items: center; gap: 26px; padding: 14px 20px; justify-self: start; align-self: end; }
+.play-stats > div, .play-stats .with-icon > div { display: flex; flex-direction: column; gap: 2px; }
+.play-stats .with-icon { flex-direction: row; align-items: center; gap: 10px; color: #c9d0dccc; }
+.play-stats span { font: 600 10.5px var(--display); text-transform: uppercase; letter-spacing: .1em; color: #c9d0dccc; }
+.play-stats b { font: 600 13.5px var(--display); color: #e8ecf2; }
 .play {
     position: relative; overflow: hidden; min-width: 168px; justify-content: center; padding: 14px 30px; border-radius: 14px;
     font: 800 17px var(--display); letter-spacing: .03em; color: #07090c; border: 0;
@@ -383,14 +389,7 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 .tag.ok { color: var(--mint); }
 .tag.mod { color: var(--sky); }
 
-.news-row { margin-top: auto; display: grid; grid-template-columns: minmax(200px, .9fr) minmax(240px, 1.15fr) minmax(280px, 1.25fr); gap: 18px; align-items: end; }
-.welcome { overflow: hidden; }
-.cover.welcome-art { aspect-ratio: 16 / 8; max-height: 22vh; width: 100%; border-radius: 0; place-items: end start; }
-.welcome-stats { display: flex; gap: 18px; padding: 14px; width: 100%; background: linear-gradient(180deg, transparent, #000a); }
-.welcome-stats div { display: flex; flex-direction: column; }
-.welcome-stats b { font: 700 16px var(--display); }
-.welcome-stats span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: #c9d0dccc; }
-.welcome-text { padding: 12px 14px 14px; font: 600 14px var(--display); }
+.news-row { margin-top: auto; display: grid; grid-template-columns: auto minmax(240px, 1.15fr) minmax(280px, 1.25fr); gap: 18px; align-items: end; }
 
 .news-list { display: flex; flex-direction: column; gap: 12px; }
 .news-line {
@@ -456,12 +455,11 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 
 @media (max-width: 1100px) {
     .news-row { grid-template-columns: 1fr 1fr; }
-    .welcome { display: none; }
+    .play-stats { grid-column: 1 / -1; }
 }
 
 @media (max-height: 880px) {
     .server-badge { display: none; }
-    .cover.welcome-art { aspect-ratio: 16 / 7; }
     .news-line { padding: 6px; }
     .news-thumb { width: 96px; }
 }
@@ -568,8 +566,22 @@ img.server-icon { display: block; object-fit: cover; background: #0b0d12; }
 .code-input { font: 700 26px/1 "Cascadia Code", Consolas, monospace; letter-spacing: .4em; text-transform: uppercase; text-align: center; max-width: 240px; padding: 12px; }
 .steam-wait { display: flex; align-items: center; gap: 10px; color: var(--muted); padding: 24px 0; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff22; border-top-color: var(--mint); animation: spin .8s linear infinite; display: inline-block; }
-.steam-account { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #6ff0bf0c; border: 1px solid #6ff0bf33; margin-top: 4px; }
-.steam-account b { font-family: var(--display); font-size: 16px; }
+/* Download from Steam: one list of versions, the picked one ticked. */
+.version-list { display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; }
+.version-row {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 0;
+    background: transparent; color: var(--text); text-align: left; box-shadow: none; font: inherit;
+}
+.version-row + .version-row, .version-list .manifest-input { border-top: 1px solid var(--line); }
+.version-row:hover:not(:disabled) { background: var(--glass); filter: none; transform: none; }
+.version-row.on { background: #6ff0bf0d; }
+.version-row b { font: 600 14px var(--display); }
+.version-meta { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.version-row .radio { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); }
+.version-row.on .radio { border-color: var(--mint); box-shadow: inset 0 0 0 3px var(--bg, #0b0d12), inset 0 0 0 8px var(--mint); }
+.version-row .tag { font: 600 11px var(--display); padding: 2px 8px; border-radius: 99px; color: var(--mint); background: #6ff0bf14; }
+.version-row:disabled { opacity: .45; }
+.version-list .manifest-input { border: 0; border-radius: 0; background: #07090c66; padding: 12px 14px 12px 42px; }
 .steam-avatar { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 800 18px var(--display); color: #07090c; background: var(--grad); }
 .branch-pick:disabled { opacity: .45; }
 .progress { height: 8px; border-radius: 8px; background: #ffffff12; overflow: hidden; margin-top: 4px; }
@@ -765,6 +777,15 @@ body.reordering [data-tip]::after { display: none; }
 .settings-tab.on { background: rgba(255, 255, 255, .08); color: var(--text); }
 .settings-body { max-width: 720px; animation: page-in .25s ease-out backwards; }
 .settings-title { font: 700 24px var(--display); margin: 0 0 16px; }
+/* Game builds: one card, a line per build. */
+.setting.builds { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 18px 8px; }
+.builds-head { display: flex; align-items: center; gap: 6px; padding-bottom: 8px; }
+.build-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.build-row b { font: 600 13.5px var(--display); }
+.build-row .version { font: 500 12px var(--display); color: var(--faint); }
+.build-meta { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.build-row button.ghost { padding: 5px 7px; }
+.build-row .progress { flex-basis: 100%; }
 .setting {
     display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 8px;
     background: rgba(12, 14, 20, .62); border: 1px solid var(--line); border-radius: 14px;

@@ -14,8 +14,6 @@ permissions:
 jobs:
   linux:
     name: Build for Linux
-    # Linux ships in pre-releases only (vX.Y.Z-beta.N) until it has been tried on real machines.
-    if: contains(github.ref_name, '-')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,8 +43,8 @@ jobs:
   release:
     name: Build and publish
     needs: linux
-    # Runs when the Linux build succeeded, or was skipped because this is a stable release.
-    if: ${{ !cancelled() && needs.linux.result != 'failure' }}
+    # Every release ships both: no Windows release without its Linux build.
+    if: ${{ !cancelled() && needs.linux.result == 'success' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

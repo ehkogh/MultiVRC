@@ -78,7 +78,7 @@
                         <select @bind="_buildId">
                             @foreach (var build in _builds) { <option value="@build.Id">@build.Name @(build.Version.Length > 0 ? $"· {build.Version}" : "")</option> }
                         </select>
-                        @if (_builds.Count == 0) { <div class="hint">No builds yet: add one on the Builds page.</div> }
+                        @if (_builds.Count == 0) { <div class="hint">No builds yet: add one in Settings → Storage.</div> }
                     }
                     else
                     {
@@ -271,7 +271,7 @@
             {
                 if (!await State.Steam.ResumeAsync())
                 {
-                    Messages.Error("Sign in to Steam first: Builds → + → Download from Steam. Then create it again.");
+                    Messages.Error("Sign in to Steam first, in Settings → Steam account. Then create it again.");
                     return;
                 }
                 _progress = $"Downloading {request.Name}…";

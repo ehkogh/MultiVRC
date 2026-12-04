@@ -54,7 +54,6 @@
 
         <div class="rail-bottom">
             <AppLink class="rail-icon nav-library" Highlight="true" Prefix="true" Href="/library" data-tip="Library"><Icon Name="grid" Size="18" /></AppLink>
-            <AppLink class="rail-icon nav-builds" Highlight="true" Prefix="true" Href="/builds" data-tip="Builds"><Icon Name="box" Size="18" /></AppLink>
             <AppLink class="rail-icon nav-settings" Highlight="true" Prefix="true" Href="/settings" data-tip="Settings"><Icon Name="settings" Size="18" /></AppLink>
         </div>
     </nav>
@@ -76,7 +75,7 @@
     <div class="corner">
         @if (State.CurrentDownload is { Finished: false } download)
         {
-            <AppLink class="corner-pill" Href="/builds"><Icon Name="download" Size="13" /> Downloading @download.Name · @download.Percent.ToString("0")%</AppLink>
+            <AppLink class="corner-pill" Href="/settings"><Icon Name="download" Size="13" /> Downloading @download.Name · @download.Percent.ToString("0")%</AppLink>
         }
         @if (State.Isolation.Current is { } swap)
         {

@@ -58,6 +58,18 @@ public sealed class Instance
     /// </summary>
     public List<string>? TemplateArguments { get; set; }
 
+    /// <summary>
+    /// Steam-style launch options the player typed, e.g.
+    /// <c>WINEDLLOVERRIDES="version=n,b" %command% --enable-avpro-in-proton</c>. See <see cref="Core.LaunchOptions"/>.
+    /// </summary>
+    public string LaunchOptions { get; set; } = "";
+
+    /// <summary>How the instance was last started: desktop or not (official), and which of its template's play modes.</summary>
+    public LaunchMode LastLaunchMode { get; set; }
+
+    /// <summary>The play mode last used (its id, else its label), or null for plain Play.</summary>
+    public string? LastPlayMode { get; set; }
+
     public bool ShareCache { get; set; }
 
     public string Accent { get; set; } = "#3fb68b";

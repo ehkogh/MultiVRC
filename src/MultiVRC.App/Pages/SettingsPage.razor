@@ -166,7 +166,7 @@
                 <Toggle Value="State.Settings.UpdateLauncher" Disabled="!LauncherUpdates.Supported" ValueChanged="v => Change(s => s.UpdateLauncher = v)" />
             </div>
             <div class="setting">
-                <div class="setting-text"><b>Get pre-releases</b><span>Try new versions before everyone else. They can have rough edges.@(OperatingSystem.IsLinux() ? " Linux builds only come as pre-releases for now, so with this off MultiVRC won't update." : "")</span></div>
+                <div class="setting-text"><b>Get pre-releases</b><span>Try new versions before everyone else. They can have rough edges.</span></div>
                 <Toggle Value="State.Settings.LauncherPrereleases" Disabled="!LauncherUpdates.Supported" ValueChanged="SetPrereleases" />
             </div>
         </section>
@@ -181,6 +181,7 @@
                 <div class="setting-text"><b>Download cache</b><span>@Format.Size(_cacheSize) of worlds and avatars, shared between instances of the same server (never across servers). Clearing it only means downloading them again.</span></div>
                 <ConfirmButton Class="secondary" Disabled="@(_cacheSize == 0 || State.Runner.Running is not null)" OnConfirm="ClearCache" Confirm="Clear it?">Clear</ConfirmButton>
             </div>
+            <BuildList />
             <div class="setting-note">Builds, instances and the cache must stay on one drive: instances share their build's files instead of copying them.</div>
         </section>
     </div>

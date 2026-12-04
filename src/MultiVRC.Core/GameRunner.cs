@@ -85,8 +85,6 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         {
             Running = instance;
             _startedAt = DateTimeOffset.UtcNow;
-            instance.LastPlayedAt = _startedAt;
-            library.SaveInstance(instance);
             _watch = new Timer(_ => End(), null, SimulatedSession, Timeout.InfiniteTimeSpan);
             Changed?.Invoke();
             return;
@@ -96,17 +94,19 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         var exe = play?.Executable is { Length: > 0 } other && !official
             ? Path.GetRelativePath(game, Library.InsideGame(game, other))
             : ExecutableOf(instance);
+        var options = Core.LaunchOptions.Parse(instance.LaunchOptions);
         var arguments = instance.Arguments.ToList();
         foreach (var argument in play?.Arguments ?? [])
             if (!arguments.Contains(argument, StringComparer.OrdinalIgnoreCase)) arguments.Add(argument);
         if (mode == LaunchMode.Desktop && !arguments.Contains("--no-vr", StringComparer.OrdinalIgnoreCase)) arguments.Add("--no-vr");
+        arguments.AddRange(options.Arguments);
         var path = Path.Combine(game, exe);
         if (!File.Exists(path)) throw new InvalidOperationException($"{exe} is missing from the instance's game folder.");
 
         isolation.Apply(instance);
         try
         {
-            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: StartsAntiCheat(exe));
+            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: StartsAntiCheat(exe), options);
         }
         catch
         {
@@ -116,13 +116,31 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
 
         Running = instance;
         _startedAt = DateTimeOffset.UtcNow;
+        instance.LastLaunchMode = mode;
+        instance.LastPlayMode = play is null ? null : PlayModeKey(play);
+        library.SaveInstance(instance);
         _extraProcessName = Path.GetFileNameWithoutExtension(exe);
         _gameNames = GameNamesOf(instance);
         _gameSeen = false;
-        instance.LastPlayedAt = _startedAt;
-        library.SaveInstance(instance);
         _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2));
         Changed?.Invoke();
+    }
+
+    public static string PlayModeKey(TemplatePlayMode play) => play.Id is { Length: > 0 } id ? id : play.Label;
+
+    /// <summary>SteamVR is up (its server or monitor is running): someone means to play in VR.</summary>
+    public static bool SteamVRRunning() => GameProcesses.Find(["vrserver", "vrmonitor"]).Any();
+
+    /// <summary>
+    /// How a one-click Play (the tray's) starts an instance. With SteamVR running: in VR, keeping the
+    /// last play mode unless it is a desktop one (--no-vr). Otherwise exactly as it was last started.
+    /// </summary>
+    public static (LaunchMode Mode, TemplatePlayMode? Play) QuickChoice(Instance instance, IReadOnlyList<TemplatePlayMode> playModes, bool steamVR)
+    {
+        var play = instance.LastPlayMode is { } key ? playModes.FirstOrDefault(p => PlayModeKey(p) == key) : null;
+        if (!steamVR) return (instance.LastLaunchMode, play);
+        var desktopPlay = play?.Arguments.Contains("--no-vr", StringComparer.OrdinalIgnoreCase) == true;
+        return (LaunchMode.Normal, desktopPlay ? null : play);
     }
 
     /// <summary>
@@ -183,7 +201,10 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         {
             if (library.FindInstance(instance.Id) is { } saved)
             {
-                saved.TotalPlayed += DateTimeOffset.UtcNow - _startedAt;
+                // Last played is when the session ended, as in Steam (it was the start).
+                var ended = DateTimeOffset.UtcNow;
+                saved.TotalPlayed += ended - _startedAt;
+                saved.LastPlayedAt = ended;
                 library.SaveInstance(saved);
             }
             Running = null;

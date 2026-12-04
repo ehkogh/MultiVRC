@@ -20,6 +20,23 @@ public static class Format
             : value.LocalDateTime.ToString("d MMM yyyy");
     }
 
+    /// <summary>Steam's "Last played": Today, Yesterday, then the date.</summary>
+    public static string LastPlayed(DateTimeOffset? when)
+    {
+        if (when is not { } value) return "Never";
+        var day = value.LocalDateTime.Date;
+        var today = DateTime.Now.Date;
+        return day == today ? "Today"
+            : day == today.AddDays(-1) ? "Yesterday"
+            : day.Year == today.Year ? day.ToString("MMM d") : day.ToString("MMM d, yyyy");
+    }
+
+    /// <summary>Steam's "Play time": minutes under an hour, then hours to a tenth.</summary>
+    public static string PlayTime(TimeSpan span) =>
+        span.TotalHours >= 1 ? $"{span.TotalHours:#,0.0} hours"
+        : span.TotalMinutes >= 1 ? $"{(int)span.TotalMinutes} minutes"
+        : span > TimeSpan.Zero ? "Under a minute" : "None yet";
+
     public static string Played(TimeSpan span) =>
         span.TotalHours >= 1 ? $"{(int)span.TotalHours} h {span.Minutes} min" : $"{(int)span.TotalMinutes} min";
 }

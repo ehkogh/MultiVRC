@@ -43,7 +43,7 @@ settings or logins. Built with C# and [Photino.Blazor](https://github.com/trypho
 
 | | |
 | --- | --- |
-| **Builds** | Any version of the game, downloaded from Steam by branch or manifest, or imported from a folder. Updates only fetch what changed. |
+| **Builds** | Any version of the game, downloaded from Steam by branch or manifest, or imported from a folder. Updates only fetch what changed, and a build no instance uses any more is deleted. They live under Settings → Storage. |
 | **Instances** | One setup of a build. Instances hardlink their build's files, so ten of them take the space of one. |
 | **Isolation** | Every instance keeps its own data, settings and saved login. They swap in at launch and back when the game closes, even after a crash. |
 | **Templates** | A server's ready-made setup (build, loader, plugins, config, arguments) plus its look: art, news and links. Installed from one URL. |
@@ -82,12 +82,10 @@ everything a template downloads (and whether it has a checksum) before you use i
 
 ## Linux
 
-MultiVRC runs on Linux too, starting VRChat through Steam's Proton the way Steam does. Linux builds
-come as **pre-releases for now**, until they've been tried on more machines: download
-`MultiVRC-linux-x64.zip` from the newest pre-release on the
-[releases page](https://github.com/ehkogh/MultiVRC/releases), unzip it anywhere and run `MultiVRC`.
-The first start adds it to your app menu. On Linux, MultiVRC follows pre-releases for its own
-updates by default.
+MultiVRC runs on Linux too, starting VRChat through Steam's Proton the way Steam does. Every release
+has a Linux build: download `MultiVRC-linux-x64.zip` from the
+[latest release](https://github.com/ehkogh/MultiVRC/releases/latest), unzip it anywhere and run
+`MultiVRC`. The first start adds it to your app menu, and it updates itself like the Windows build.
 
 You need:
 
@@ -103,6 +101,11 @@ How it differs from Windows:
   its own. Nothing is swapped in and out, and Steam's own VRChat prefix is never touched. The
   instance's data folder is linked into its prefix, so logs and the shared download cache sit where
   they do on Windows. Photos from every instance go to `~/Pictures/VRChat`.
+- **Launch options work as in Steam.** In an instance's Options, for example
+  `WINEDLLOVERRIDES="version=n,b" VR_OVERRIDE=/run/host/usr/lib64/xrizer/runtime %command% --enable-avpro-in-proton`.
+  Variables before `%command%` are set for the game, and words after it are passed to it. A command before
+  it (`gamemoderun`, `mangohud`) wraps the whole launch. On Windows, variables and arguments work but
+  wrappers don't.
 - **The first start of an instance is slower**, while Proton sets up its prefix.
 - **The window uses your desktop's title bar.**
 - **The Steam sign-in** is kept in a file only your user can read, instead of being encrypted with

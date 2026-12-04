@@ -84,6 +84,22 @@ public sealed class ProtonTests : IDisposable
         Assert.False(modded.Environment.ContainsKey("PROTON_EAC_RUNTIME"));
     }
 
+    [Fact]
+    public void Launch_options_set_variables_last_and_a_wrapper_runs_the_whole_command()
+    {
+        FakeSteam();
+        var steam = Proton.Find(Home);
+        var proton = steam.Protons.Single(p => p.Name == "Proton 9.0 (Beta)");
+        var options = LaunchOptions.Parse("WINEDLLOVERRIDES=\"version=n,b\" SteamAppId=1 gamemoderun %command% --enable-avpro-in-proton");
+        var start = Proton.Command(steam, proton, "/c", "/g", "launch.exe", ["--enable-avpro-in-proton"], antiCheat: true, options);
+
+        Assert.Equal("version=n,b", start.Environment["WINEDLLOVERRIDES"]);
+        Assert.Equal("1", start.Environment["SteamAppId"]);
+        Assert.Equal("gamemoderun", start.FileName);
+        Assert.Equal([steam.ContainerRuntime!, "--verb=waitforexitandrun", "--", proton.Script, "waitforexitandrun",
+            Path.Combine("/g", "launch.exe"), "--enable-avpro-in-proton"], start.ArgumentList);
+    }
+
     [Theory]
     [InlineData("Z:\\home\\me\\MultiVRC\\instances\\a\\game\\VRChat.exe\0--no-vr\0", "VRChat")]
     [InlineData("C:\\windows\\system32\\start_protected_game.exe\0", "start_protected_game")]
