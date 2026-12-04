@@ -16,6 +16,7 @@
     private static string IconFor(TrustLevel level) => level switch
     {
         TrustLevel.Official => "shield",
+        TrustLevel.Protected => "shield-half",
         TrustLevel.Verified => "badge-check",
         _ => "shield-alert",
     };
@@ -23,6 +24,7 @@
     private static string Text(TrustLevel level) => level switch
     {
         TrustLevel.Official => "Official VRChat · protected by Easy Anti-Cheat",
+        TrustLevel.Protected => "Verified community server · protected by Easy Anti-Cheat",
         TrustLevel.Verified => "Verified community server",
         _ => "Community server · not verified, take care",
     };

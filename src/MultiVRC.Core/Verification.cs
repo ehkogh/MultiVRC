@@ -5,6 +5,8 @@ namespace MultiVRC.Core;
 public enum TrustLevel
 {
     Official,
+    /// <summary>A verified community server whose client runs under Easy Anti-Cheat.</summary>
+    Protected,
     Verified,
     Unverified,
 }
@@ -15,6 +17,11 @@ public sealed class VerifiedServer
     public required string TemplateUrl { get; set; }
     public List<string> VerifiedBy { get; set; } = [];
     public string Note { get; set; } = "";
+    /// <summary>
+    /// Set by MultiVRC's own list, never by a template: the server ships a signed client that
+    /// runs under Easy Anti-Cheat and enforces it. Makes the server Protected instead of Verified.
+    /// </summary>
+    public bool AntiCheat { get; set; }
 }
 
 public sealed record Trust(TrustLevel Level, VerifiedServer? Entry);
@@ -53,10 +60,12 @@ public sealed class Verification(LauncherPaths paths, HttpClient http, string li
     private Trust Community(Template? template)
     {
         var entry = template?.SourceUrl is { } url ? Find(url) : null;
-        return entry is not null
-            ? new Trust(TrustLevel.Verified, entry)
-            : new Trust(TrustLevel.Unverified, null);
+        return entry is null ? new Trust(TrustLevel.Unverified, null) : Listed(entry);
     }
+
+    /// <summary>The trust a server on the list gets: Protected when the list says it runs EAC.</summary>
+    public static Trust Listed(VerifiedServer entry) =>
+        new(entry.AntiCheat ? TrustLevel.Protected : TrustLevel.Verified, entry);
 
     public VerifiedServer? Find(string templateUrl) => _servers.FirstOrDefault(s => Same(s.TemplateUrl, templateUrl));
 

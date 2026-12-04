@@ -15,6 +15,7 @@ const GUARANTEES = [
 
 const TRUST = [
   ["official", "#6ff0bf", "shield", "Official", "Official VRChat · protected by Easy Anti-Cheat", "VRChat as Steam ships it.", "Protected by Easy Anti-Cheat and never modified."],
+  ["protected", "#5ce1e6", "shield-half", "Protected", "Verified community server · protected by Easy Anti-Cheat", "Verified, and anti-cheat protected.", "Reviewed by the project, and its own signed client runs under Easy Anti-Cheat."],
   ["verified", "#6aa8ff", "badge-check", "Verified", "Verified community server", "Checked by people we trust.", "Reviewed by the project. Still a modded client, not anti-cheat protected."],
   ["unverified", "#a0a8b8", "shield-alert", "Unverified", "Community server · not verified, take care", "Nobody has checked it yet.", "Its template can install files that run with the game. Take care."],
 ];
@@ -45,7 +46,9 @@ function serverCard(server) {
     ? html`<img class="server-icon" src="${look.iconUrl}" alt="" loading="lazy" style="background:${look.iconBackground ?? "transparent"}">`
     : html`<span class="server-icon mono" style="background:${accent}">${monogram(server.name)}</span>`;
   return html`<article class="game-card" style="--accent-card:${accent}">
-  <div class="game-cover">${cover}<span class="kind-flag modded">${icon("badge-check", 12)} Verified</span></div>
+  <div class="game-cover">${cover}${server.antiCheat
+    ? html`<span class="kind-flag protected">${icon("shield-half", 12)} Protected</span>`
+    : html`<span class="kind-flag modded">${icon("badge-check", 12)} Verified</span>`}</div>
   <div class="game-info">${avatar}<div class="game-text"><div class="game-name">${server.name}</div><div class="game-sub">${look.tagline || "Community server"}</div></div></div>
   <p class="game-note">${server.note}</p>
   <div class="game-foot">
@@ -133,7 +136,7 @@ export function renderHome({ servers, release, stars, repo, turnstileSiteKey }) 
       ${GUARANTEES.map(([i, title, text]) => html`<li><span class="guarantee-icon">${icon(i, 18)}</span><b>${title}</b><p>${text}</p></li>`)}
     </ul>
   </section>
-  <div class="feature-strip trio">
+  <div class="feature-strip">
     ${TRUST.map(([cls, tone, i, label, pill, title, text]) => html`<article class="feature-panel trust-panel" style="--tone:${tone}">
       <div class="trust-visual">
         <span class="trust-disc">${icon(i, 40)}</span>

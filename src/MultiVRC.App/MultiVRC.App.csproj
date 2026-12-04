@@ -11,7 +11,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MultiVRC</AssemblyName>
     <RootNamespace>MultiVRC.App</RootNamespace>
-    <Version>0.2.2</Version>
+    <Version>0.2.3</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>icon\MultiVRC.ico</ApplicationIcon>
     <!-- Only for the tray icon and its notifications. -->

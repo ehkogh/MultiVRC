@@ -34,7 +34,7 @@ export async function record(env, action, detail) {
 export const sameUrl = (a, b) => a.replace(/\/+$/, "").toLowerCase() === b.replace(/\/+$/, "").toLowerCase();
 
 export function publicEntry(server) {
-  return { name: server.name, templateUrl: server.templateUrl, verifiedBy: server.verifiedBy, note: server.note };
+  return { name: server.name, templateUrl: server.templateUrl, verifiedBy: server.verifiedBy, note: server.note, antiCheat: !!server.antiCheat };
 }
 
 export function cleanServer(input, existing) {
@@ -54,6 +54,8 @@ export function cleanServer(input, existing) {
     templateUrl,
     verifiedBy,
     note,
+    // Only staff set this: the server ships a signed client that runs under Easy Anti-Cheat.
+    antiCheat: input.antiCheat === true || input.antiCheat === "on" || input.antiCheat === "true",
     addedAt: existing?.addedAt ?? now,
     updatedAt: now,
   };
