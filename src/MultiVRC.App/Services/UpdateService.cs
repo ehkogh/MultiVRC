@@ -94,7 +94,6 @@ public sealed class UpdateService : IDisposable
             await _state.Library.SwitchBuildAsync(instance, buildId, template);
             lock (_pending) _pending.Remove(instanceId);
             var done = $"{instance.Name} is up to date{(update.SteamBuildId is { } b ? $" (build {b})" : update.TemplateVersion is { Length: > 0 } v ? $" ({v})" : "")}.";
-            _toasts.Ok(done);
             _tray.Notify(NotifyKind.UpdateFinished, $"{instance.Name} updated", done, $"/instance/{instanceId}");
             _state.NotifyChanged();
         }
