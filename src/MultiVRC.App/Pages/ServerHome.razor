@@ -80,10 +80,6 @@
                     }
                 </div>
             }
-            <div class="play-stats">
-                <div><span>Last played</span><b>@(running ? "Now" : Format.LastPlayed(instance.LastPlayedAt))</b></div>
-                <div class="with-icon"><Icon Name="clock" Size="20" /><div><span>Play time</span><b>@Format.PlayTime(instance.TotalPlayed)</b></div></div>
-            </div>
             <button class="icon-button more" title="More" @onclick="e => Actions.ShowMenu(instance.Id, e.ClientX, e.ClientY)">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
             </button>
@@ -91,6 +87,11 @@
     </header>
 
     <section class="news-row">
+        <div class="play-stats glass rise r5">
+            <div><span>Last played</span><b>@(running ? "Now" : Format.LastPlayed(instance.LastPlayedAt))</b></div>
+            <div class="with-icon"><Icon Name="clock" Size="20" /><div><span>Play time</span><b>@Format.PlayTime(instance.TotalPlayed)</b></div></div>
+        </div>
+
         @if (_news is null)
         {
             <div class="news-list rise r6">

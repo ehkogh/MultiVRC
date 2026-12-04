@@ -350,8 +350,8 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 }
 .server-tagline { margin-top: 10px; font-size: 16px; color: #c9d0dc; text-shadow: 0 2px 12px #000a; }
 .server-actions { display: flex; align-items: center; gap: 12px; margin-top: clamp(14px, 3vh, 26px); flex-wrap: wrap; }
-/* Steam's "Last played / Play time" beside the play button. */
-.play-stats { display: flex; align-items: center; gap: 26px; margin: 0 10px 0 14px; text-shadow: 0 2px 12px #000c; }
+/* Steam's "Last played / Play time": one compact strip at the bottom left. */
+.play-stats { display: flex; align-items: center; gap: 26px; padding: 14px 20px; justify-self: start; align-self: end; }
 .play-stats > div, .play-stats .with-icon > div { display: flex; flex-direction: column; gap: 2px; }
 .play-stats .with-icon { flex-direction: row; align-items: center; gap: 10px; color: #c9d0dccc; }
 .play-stats span { font: 600 10.5px var(--display); text-transform: uppercase; letter-spacing: .1em; color: #c9d0dccc; }
@@ -389,7 +389,7 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 .tag.ok { color: var(--mint); }
 .tag.mod { color: var(--sky); }
 
-.news-row { margin-top: auto; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.1fr); gap: 18px; align-items: end; }
+.news-row { margin-top: auto; display: grid; grid-template-columns: auto minmax(240px, 1.15fr) minmax(280px, 1.25fr); gap: 18px; align-items: end; }
 
 .news-list { display: flex; flex-direction: column; gap: 12px; }
 .news-line {
@@ -455,6 +455,7 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 
 @media (max-width: 1100px) {
     .news-row { grid-template-columns: 1fr 1fr; }
+    .play-stats { grid-column: 1 / -1; }
 }
 
 @media (max-height: 880px) {
