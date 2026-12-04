@@ -7,7 +7,7 @@
 
 <div class="setting builds">
     <div class="builds-head">
-        <div class="setting-text"><b>Game builds</b><span>Deleted by themselves once no instance uses them.</span></div>
+        <div class="setting-text"><b>Game builds</b></div>
         <button class="ghost small" title="Download a build from Steam, for a Custom instance" disabled="@(State.CurrentDownload is { Finished: false })" @onclick="() => _downloading = true"><Icon Name="download" Size="14" /> Steam</button>
         <button class="ghost small" title="Make a build of a VRChat folder on this PC, for a Custom instance" @onclick="OpenImport"><Icon Name="folder" Size="14" /> Import</button>
     </div>
