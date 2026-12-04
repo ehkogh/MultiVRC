@@ -96,17 +96,19 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         var exe = play?.Executable is { Length: > 0 } other && !official
             ? Path.GetRelativePath(game, Library.InsideGame(game, other))
             : ExecutableOf(instance);
+        var options = Core.LaunchOptions.Parse(instance.LaunchOptions);
         var arguments = instance.Arguments.ToList();
         foreach (var argument in play?.Arguments ?? [])
             if (!arguments.Contains(argument, StringComparer.OrdinalIgnoreCase)) arguments.Add(argument);
         if (mode == LaunchMode.Desktop && !arguments.Contains("--no-vr", StringComparer.OrdinalIgnoreCase)) arguments.Add("--no-vr");
+        arguments.AddRange(options.Arguments);
         var path = Path.Combine(game, exe);
         if (!File.Exists(path)) throw new InvalidOperationException($"{exe} is missing from the instance's game folder.");
 
         isolation.Apply(instance);
         try
         {
-            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: StartsAntiCheat(exe));
+            _launched = _starter.Start(instance, game, exe, arguments, antiCheat: StartsAntiCheat(exe), options);
         }
         catch
         {

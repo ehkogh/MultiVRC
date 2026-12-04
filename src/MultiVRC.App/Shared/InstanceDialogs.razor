@@ -109,6 +109,9 @@
             <h3>Launch</h3>
             <label>Arguments <span class="muted">(one per line, e.g. --no-vr)</span></label>
             <textarea class="mono" @bind="_arguments"></textarea>
+            <label>Launch options <span class="muted">(as in Steam)</span></label>
+            <input class="mono" @bind="_launchOptions" placeholder="WINEDLLOVERRIDES=&quot;version=n,b&quot; %command% --enable-avpro-in-proton" />
+            <div class="hint">Variables before <code>%command%</code> are set for the game, and anything after it is passed to it. On Linux, a command before it (gamemoderun, mangohud) wraps the game. Without <code>%command%</code>, it's all arguments.</div>
             <label class="check"><input type="checkbox" @bind="_shareCache" /> Share the download cache with this server's other instances</label>
         }
     </ChildContent>
@@ -134,7 +137,7 @@
 @code {
     private Instance? _instance;
     private InstanceActions.Dialog _shown;
-    private string _name = "", _accent = "", _artSeed = "", _arguments = "";
+    private string _name = "", _accent = "", _artSeed = "", _arguments = "", _launchOptions = "";
     private bool _shareCache;
     private string? _log, _logFile;
     private IReadOnlyList<SteamBranch> _branches = [];
@@ -163,6 +166,7 @@
         _accent = instance.Accent;
         _artSeed = instance.ArtSeed ?? instance.Id;
         _arguments = string.Join('\n', instance.Arguments);
+        _launchOptions = instance.LaunchOptions;
         _shareCache = instance.ShareCache;
         if (_shown == InstanceActions.Dialog.Edit)
         {
@@ -221,6 +225,7 @@
         Save(i =>
         {
             i.Arguments = [.. _arguments.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+            i.LaunchOptions = _launchOptions.Trim();
             i.ShareCache = _shareCache;
         }, "Options saved.");
         Actions.CloseDialog();

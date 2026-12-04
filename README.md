@@ -103,6 +103,11 @@ How it differs from Windows:
   its own. Nothing is swapped in and out, and Steam's own VRChat prefix is never touched. The
   instance's data folder is linked into its prefix, so logs and the shared download cache sit where
   they do on Windows. Photos from every instance go to `~/Pictures/VRChat`.
+- **Launch options work as in Steam.** In an instance's Options, for example
+  `WINEDLLOVERRIDES="version=n,b" VR_OVERRIDE=/run/host/usr/lib64/xrizer/runtime %command% --enable-avpro-in-proton`.
+  Variables before `%command%` are set for the game, and words after it are passed to it. A command before
+  it (`gamemoderun`, `mangohud`) wraps the whole launch. On Windows, variables and arguments work but
+  wrappers don't.
 - **The first start of an instance is slower**, while Proton sets up its prefix.
 - **The window uses your desktop's title bar.**
 - **The Steam sign-in** is kept in a file only your user can read, instead of being encrypted with

@@ -101,7 +101,7 @@ public static partial class Proton
 
     /// <summary>The command line Steam would use: the runtime container if this Proton wants it, then proton itself.</summary>
     public static ProcessStartInfo Command(SteamSetup steam, ProtonInstall proton, string compatData, string game, string exe,
-        IReadOnlyList<string> arguments, bool antiCheat)
+        IReadOnlyList<string> arguments, bool antiCheat, LaunchOptions? options = null)
     {
         var start = new ProcessStartInfo { WorkingDirectory = game, UseShellExecute = false };
         if (proton.NeedsRuntime && steam.ContainerRuntime is { } container)
@@ -122,6 +122,18 @@ public static partial class Proton
         start.Environment["SteamAppId"] = AppId;
         start.Environment["SteamGameId"] = AppId;
         if (antiCheat && steam.AntiCheatRuntime is { } eac) start.Environment["PROTON_EAC_RUNTIME"] = eac;
+        if (options is null) return start;
+        // The player's own, last, as Steam does: their variables win, and a wrapper
+        // (gamemoderun, mangohud…) runs the whole command, container included.
+        foreach (var (name, value) in options.Environment) start.Environment[name] = value;
+        if (options.Wrapper.Count > 0)
+        {
+            var inner = start.ArgumentList.ToList();
+            inner.Insert(0, start.FileName);
+            start.FileName = options.Wrapper[0];
+            start.ArgumentList.Clear();
+            foreach (var part in options.Wrapper.Skip(1).Concat(inner)) start.ArgumentList.Add(part);
+        }
         return start;
     }
 }
@@ -130,19 +142,23 @@ public static partial class Proton
 public interface IGameStarter
 {
     /// <returns>A process that lives as long as the game does, if the platform gives one.</returns>
-    Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat);
+    /// <param name="options">The player's launch options; their arguments are already in <paramref name="arguments"/>.</param>
+    Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat, LaunchOptions? options = null);
 }
 
 public sealed class WindowsStarter : IGameStarter
 {
-    public Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat)
+    public Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat, LaunchOptions? options = null)
     {
+        if (options?.Wrapper.Count > 0)
+            throw new InvalidOperationException($"\"{options.Wrapper[0]}\" before %command% only works on Linux. On Windows, launch options can set variables and arguments.");
         var start = new ProcessStartInfo("cmd.exe") { WorkingDirectory = game, UseShellExecute = false, CreateNoWindow = true };
         var command = new System.Text.StringBuilder($"/d /c cd /d \"{game}\" && start \"\" /D \"{game}\" \"{exe}\"");
         foreach (var argument in arguments) command.Append(" \"").Append(argument.Replace("\"", "\\\"")).Append('"');
         start.Arguments = command.ToString();
         start.Environment["SteamAppId"] = Proton.AppId;
         start.Environment["SteamGameId"] = Proton.AppId;
+        foreach (var (name, value) in options?.Environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
         Process.Start(start);
         return null;
     }
@@ -152,7 +168,7 @@ public sealed class WindowsStarter : IGameStarter
 /// <param name="chosen">The Proton folder picked in Settings, or null for the newest.</param>
 public sealed class ProtonStarter(LauncherPaths paths, Func<SteamSetup> setup, Func<string?> chosen) : IGameStarter
 {
-    public Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat)
+    public Process? Start(Instance instance, string game, string exe, IReadOnlyList<string> arguments, bool antiCheat, LaunchOptions? options = null)
     {
         var steam = setup();
         if (steam.Root is null)
@@ -163,7 +179,7 @@ public sealed class ProtonStarter(LauncherPaths paths, Func<SteamSetup> setup, F
             throw new InvalidOperationException("Official VRChat needs Easy Anti-Cheat for Proton. In Steam, install \"Proton EasyAntiCheat Runtime\" from your library's Tools.");
         var compat = paths.InstanceProton(instance.Id);
         Directory.CreateDirectory(compat);
-        return Process.Start(Proton.Command(steam, proton, compat, game, exe, arguments, antiCheat));
+        return Process.Start(Proton.Command(steam, proton, compat, game, exe, arguments, antiCheat, options));
     }
 }
 
