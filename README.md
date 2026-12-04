@@ -122,6 +122,7 @@ The corner of a server's page says how far it can be trusted (icon only; hover f
 | Badge | Meaning |
 | --- | --- |
 | 🟢 **Official** | VRChat as Steam ships it, protected by Easy Anti-Cheat. |
+| 🩵 **Protected** | A verified community server whose own signed client runs under Easy Anti-Cheat, and which enforces it. Only the project's list can say so. |
 | 🔵 **Verified** | A community server that people the project trusts have checked. Still a modded client, not anti-cheat protected. |
 | ⚪ **Unverified** | A community server nobody has checked. Its template can install files that run with the game. |
 

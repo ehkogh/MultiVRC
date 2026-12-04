@@ -78,14 +78,14 @@ function renderServers() {
       el(
         "div",
         { class: "server-row" },
-        el("span", { class: "server-icon mono", style: "background:#6aa8ff" }, monogram(server.name)),
+        el("span", { class: "server-icon mono", style: `background:${server.antiCheat ? "#5ce1e6" : "#6aa8ff"}` }, monogram(server.name)),
         el(
           "div",
           { class: "grow" },
           el("b", {}, server.name),
           el("div", { class: "url", title: server.templateUrl }, server.templateUrl),
           server.note ? el("div", { class: "note" }, server.note) : null,
-          el("div", { class: "by" }, `Verified by ${server.verifiedBy.join(", ") || "nobody named"} · updated ${when(server.updatedAt)}`),
+          el("div", { class: "by" }, `${server.antiCheat ? "Protected (Easy Anti-Cheat) · " : ""}Verified by ${server.verifiedBy.join(", ") || "nobody named"} · updated ${when(server.updatedAt)}`),
         ),
         el(
           "div",
@@ -218,6 +218,7 @@ function openModal(server = null, request = null) {
   modal.elements.templateUrl.value = server?.templateUrl ?? "";
   modal.elements.verifiedBy.value = server?.verifiedBy?.join(", ") ?? state.user?.name ?? "";
   modal.elements.note.value = server?.note ?? "";
+  modal.elements.antiCheat.checked = !!server?.antiCheat;
   modal.hidden = backdrop.hidden = false;
   modal.elements.name.focus();
   if (request) $("m-check").click();
@@ -256,6 +257,7 @@ modal.addEventListener("submit", async (e) => {
     templateUrl: form.templateUrl.value,
     verifiedBy: form.verifiedBy.value.split(",").map((v) => v.trim()).filter(Boolean),
     note: form.note.value,
+    antiCheat: form.antiCheat.checked,
     requestId: form.requestId.value || undefined,
   };
   $("m-save").disabled = true;

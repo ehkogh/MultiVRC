@@ -185,7 +185,7 @@
         var installed = State.Library.Templates().Select(t => t.SourceUrl).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var server in State.Verification.Servers.Where(s => !installed.Contains(s.TemplateUrl)))
             options.Add(new Option($"verified:{server.TemplateUrl}", "Verified community", server.Name, "Not added yet",
-                server.Note, null, server, null, false, new Trust(TrustLevel.Verified, server), server.TemplateUrl, "#6aa8ff", null));
+                server.Note, null, server, null, false, Verification.Listed(server), server.TemplateUrl, server.AntiCheat ? "#5ce1e6" : "#6aa8ff", null));
 
         options.Add(new Option("custom", "Custom", "Custom", "Any build, your own look", "", null, null, null, true, null, "", "#3fb68b", null));
         _options = options;

@@ -37,7 +37,7 @@ public sealed class VerificationTests : IDisposable
         var paths = new LauncherPaths(_root);
         paths.EnsureCreated();
         var list = Path.Combine(_root, "list.json");
-        File.WriteAllText(list, """[{ "name": "Good Server", "templateUrl": "https://good.example/multivrc.json", "verifiedBy": ["Alice"] }]""");
+        File.WriteAllText(list, """[{ "name": "Good Server", "templateUrl": "https://good.example/multivrc.json", "verifiedBy": ["Alice"] }, { "name": "EAC Server", "templateUrl": "https://eac.example/multivrc.json", "antiCheat": true }]""");
         var verification = new Verification(paths, new HttpClient(), new Uri(list).AbsoluteUri);
         await verification.RefreshAsync();
 
@@ -52,6 +52,9 @@ public sealed class VerificationTests : IDisposable
         Assert.Equal(TrustLevel.Unverified, verification.Of(Modded(), lookalike).Level);
         Assert.Equal(TrustLevel.Unverified, verification.Of(Modded(), fromFile).Level);
         Assert.Equal(TrustLevel.Official, verification.Of(new Instance { Id = "o", Name = "o", BuildId = "b", Kind = InstanceKind.Official }, null).Level);
+        // Protected only because the list says so: a template can't claim it.
+        Assert.Equal(TrustLevel.Protected, verification.Of(Modded(), new Template { Id = "e", Name = "E", SourceUrl = "https://eac.example/multivrc.json" }).Level);
+        Assert.Equal(TrustLevel.Verified, verification.Of(Modded(), good).Level);
     }
 
     public void Dispose() => FileLinks.DeleteTree(_root);

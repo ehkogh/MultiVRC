@@ -539,6 +539,8 @@ img.server-icon { display: block; object-fit: cover; background: #0b0d12; }
 .trust:hover .trust-text, .trust:focus-visible .trust-text { max-width: 420px; opacity: 1; margin-left: 7px; }
 .trust.official { color: var(--mint); border-color: #6ff0bf55; }
 .trust.official:hover { background: rgba(10, 30, 22, .8); box-shadow: 0 0 18px -4px #6ff0bf88; }
+.trust.protected { color: #5ce1e6; border-color: #5ce1e666; }
+.trust.protected:hover { background: rgba(8, 26, 30, .8); box-shadow: 0 0 18px -4px #5ce1e688; }
 .trust.verified { color: #6aa8ff; border-color: #6aa8ff66; }
 .trust.verified:hover { background: rgba(10, 18, 34, .8); box-shadow: 0 0 18px -4px #6aa8ff88; }
 .trust.unverified { color: #9aa3b2; border-color: #9aa3b244; }
@@ -611,7 +613,7 @@ button:hover, .button:hover { box-shadow: none; filter: brightness(1.06); }
 .template-pick.on, .branch-pick.on { box-shadow: none; }
 .button.primary, button.round.go { box-shadow: none; }
 .ribbon { box-shadow: none; animation: none; }
-.trust.official:hover, .trust.verified:hover { box-shadow: none; }
+.trust.official:hover, .trust.protected:hover, .trust.verified:hover { box-shadow: none; }
 .game-card:hover { box-shadow: 0 14px 30px -14px #000c; }
 .game-card.running { box-shadow: 0 0 0 1px var(--accent-card); }
 .live-dot { animation: none; }

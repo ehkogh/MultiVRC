@@ -63,6 +63,7 @@ export function renderPanel({ name }) {
     <ul class="check-results" id="m-checks"></ul>
     <label for="m-by">Verified by</label><input id="m-by" name="verifiedBy" placeholder="Comma separated" value="${name}">
     <label for="m-note">Note</label><textarea id="m-note" name="note" maxlength="600" placeholder="Shown in the launcher beside the server"></textarea>
+    <label class="row tight" style="margin-top:12px"><input type="checkbox" name="antiCheat" style="width:auto"> Protected: ships a signed client that runs under Easy Anti-Cheat</label>
   </div>
   <div class="modal-foot"><span class="spacer"></span><button type="button" class="secondary" data-close>Cancel</button><button type="submit" id="m-save">Save</button></div>
 </form>

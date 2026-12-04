@@ -290,6 +290,7 @@ textarea { min-height: 90px; resize: vertical; }
 }
 .trust.open { padding: 0 12px 0 8px; gap: 7px; }
 .trust.official { color: var(--mint); border-color: #6ff0bf55; }
+.trust.protected { color: #5ce1e6; border-color: #5ce1e666; }
 .trust.verified { color: var(--sky); border-color: #6aa8ff66; }
 .trust.unverified { color: #9aa3b2; border-color: #9aa3b244; }
 
@@ -337,6 +338,7 @@ textarea { min-height: 90px; resize: vertical; }
     font: 600 11.5px var(--display); backdrop-filter: blur(8px); background: #000a; border: 1px solid #ffffff1f;
 }
 .kind-flag.modded { color: var(--sky); }
+.kind-flag.protected { color: #5ce1e6; }
 .game-info { display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px; }
 .server-icon { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex: none; }
 .server-icon.mono { display: grid; place-items: center; font: 800 15px var(--display); color: #fff; }
