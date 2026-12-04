@@ -116,11 +116,31 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
 
         Running = instance;
         _startedAt = DateTimeOffset.UtcNow;
+        instance.LastLaunchMode = mode;
+        instance.LastPlayMode = play is null ? null : PlayModeKey(play);
+        library.SaveInstance(instance);
         _extraProcessName = Path.GetFileNameWithoutExtension(exe);
         _gameNames = GameNamesOf(instance);
         _gameSeen = false;
         _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2));
         Changed?.Invoke();
+    }
+
+    public static string PlayModeKey(TemplatePlayMode play) => play.Id is { Length: > 0 } id ? id : play.Label;
+
+    /// <summary>SteamVR is up (its server or monitor is running): someone means to play in VR.</summary>
+    public static bool SteamVRRunning() => GameProcesses.Find(["vrserver", "vrmonitor"]).Any();
+
+    /// <summary>
+    /// How a one-click Play (the tray's) starts an instance. With SteamVR running: in VR, keeping the
+    /// last play mode unless it is a desktop one (--no-vr). Otherwise exactly as it was last started.
+    /// </summary>
+    public static (LaunchMode Mode, TemplatePlayMode? Play) QuickChoice(Instance instance, IReadOnlyList<TemplatePlayMode> playModes, bool steamVR)
+    {
+        var play = instance.LastPlayMode is { } key ? playModes.FirstOrDefault(p => PlayModeKey(p) == key) : null;
+        if (!steamVR) return (instance.LastLaunchMode, play);
+        var desktopPlay = play?.Arguments.Contains("--no-vr", StringComparer.OrdinalIgnoreCase) == true;
+        return (LaunchMode.Normal, desktopPlay ? null : play);
     }
 
     /// <summary>
