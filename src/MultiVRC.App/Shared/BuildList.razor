@@ -5,35 +5,32 @@
 @* The game builds instances run from, in Settings → Storage. MultiVRC deletes a build once no
    instance uses it, so this is only for looking, and for adding one a Custom instance can use. *@
 
-@if (State.CurrentDownload is { } download)
-{
-    <div class="setting">
-        <div class="setting-text">
-            <b>@(download.Finished ? (download.Result is not null ? "Downloaded" : "Download stopped") : "Downloading") @download.Name</b>
-            <span>@(download.Error ?? download.Status)</span>
+<div class="setting builds">
+    <div class="builds-head">
+        <div class="setting-text"><b>Game builds</b><span>Deleted by themselves once no instance uses them.</span></div>
+        <button class="ghost small" title="Download a build from Steam, for a Custom instance" disabled="@(State.CurrentDownload is { Finished: false })" @onclick="() => _downloading = true"><Icon Name="download" Size="14" /> Steam</button>
+        <button class="ghost small" title="Make a build of a VRChat folder on this PC, for a Custom instance" @onclick="OpenImport"><Icon Name="folder" Size="14" /> Import</button>
+    </div>
+    @if (State.CurrentDownload is { } download)
+    {
+        <div class="build-row">
+            <b>@download.Name</b>
+            <span class="build-meta">@(download.Error ?? download.Status)</span>
+            @if (!download.Finished) { <button class="ghost small" @onclick="download.Cancel">Cancel</button> }
+            else { <button class="ghost small" @onclick="State.DismissDownload">Dismiss</button> }
             <div class="progress"><span style="width:@(download.Percent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
         </div>
-        @if (!download.Finished) { <button class="secondary small" @onclick="download.Cancel">Cancel</button> }
-        else { <button class="secondary small" @onclick="State.DismissDownload">Dismiss</button> }
-    </div>
-}
-
-@foreach (var build in _builds)
-{
-    var users = _instances.Where(i => i.BuildId == build.Id).Select(i => i.Name).ToList();
-    <div class="setting">
-        <div class="setting-text">
-            <b>@build.Name @if (build.Version.Length > 0 && build.Version != build.Name) { <span class="version">@build.Version</span> }</b>
-            <span class="clip">@Format.Size(build.SizeBytes) · @(users.Count == 0 ? "not used yet" : string.Join(", ", users))</span>
+    }
+    @foreach (var build in _builds)
+    {
+        var users = _instances.Where(i => i.BuildId == build.Id).Select(i => i.Name).ToList();
+        <div class="build-row">
+            <b>@build.Name</b>
+            @if (build.Version.Length > 0 && build.Version != build.Name) { <span class="version">@build.Version</span> }
+            <span class="build-meta" title="@string.Join(", ", users)">@Format.Size(build.SizeBytes) · @(users.Count == 0 ? "not used yet" : string.Join(", ", users))</span>
+            <button class="ghost small" title="Open its folder" @onclick="() => WindowActions.OpenFolder(State.Paths.BuildFiles(build.Id))"><Icon Name="folder" Size="15" /></button>
         </div>
-        <button class="secondary small" @onclick="() => WindowActions.OpenFolder(State.Paths.BuildFiles(build.Id))">Folder</button>
-    </div>
-}
-
-<div class="setting">
-    <div class="setting-text"><b>Add a build</b><span>For a Custom instance. Builds nothing uses are deleted by themselves.</span></div>
-    <button class="secondary small" disabled="@(State.CurrentDownload is { Finished: false })" @onclick="() => _downloading = true">From Steam</button>
-    <button class="secondary small" @onclick="OpenImport">Import a folder</button>
+    }
 </div>
 
 <SteamDownloadDialog @bind-Open="_downloading" />

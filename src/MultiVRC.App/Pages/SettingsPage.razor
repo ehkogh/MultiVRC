@@ -181,7 +181,6 @@
                 <div class="setting-text"><b>Download cache</b><span>@Format.Size(_cacheSize) of worlds and avatars, shared between instances of the same server (never across servers). Clearing it only means downloading them again.</span></div>
                 <ConfirmButton Class="secondary" Disabled="@(_cacheSize == 0 || State.Runner.Running is not null)" OnConfirm="ClearCache" Confirm="Clear it?">Clear</ConfirmButton>
             </div>
-            <h3 class="settings-subtitle">Game builds</h3>
             <BuildList />
             <div class="setting-note">Builds, instances and the cache must stay on one drive: instances share their build's files instead of copying them.</div>
         </section>
