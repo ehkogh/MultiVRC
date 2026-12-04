@@ -82,12 +82,10 @@ everything a template downloads (and whether it has a checksum) before you use i
 
 ## Linux
 
-MultiVRC runs on Linux too, starting VRChat through Steam's Proton the way Steam does. Linux builds
-come as **pre-releases for now**, until they've been tried on more machines: download
-`MultiVRC-linux-x64.zip` from the newest pre-release on the
-[releases page](https://github.com/ehkogh/MultiVRC/releases), unzip it anywhere and run `MultiVRC`.
-The first start adds it to your app menu. On Linux, MultiVRC follows pre-releases for its own
-updates by default.
+MultiVRC runs on Linux too, starting VRChat through Steam's Proton the way Steam does. Every release
+has a Linux build: download `MultiVRC-linux-x64.zip` from the
+[latest release](https://github.com/ehkogh/MultiVRC/releases/latest), unzip it anywhere and run
+`MultiVRC`. The first start adds it to your app menu, and it updates itself like the Windows build.
 
 You need:
 

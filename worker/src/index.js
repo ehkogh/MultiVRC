@@ -103,8 +103,8 @@ async function home(env) {
   });
 }
 
-// The newest stable release for the Windows download, and the newest release of any kind with a Linux build:
-// Linux ships in pre-releases only for now.
+// The newest stable release for the Windows download, and the newest release with a Linux build (every
+// release has one since 0.2.4; older stable ones didn't).
 async function latestRelease(repo) {
   try {
     const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
