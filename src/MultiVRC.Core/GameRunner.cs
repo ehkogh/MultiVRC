@@ -85,8 +85,6 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         {
             Running = instance;
             _startedAt = DateTimeOffset.UtcNow;
-            instance.LastPlayedAt = _startedAt;
-            library.SaveInstance(instance);
             _watch = new Timer(_ => End(), null, SimulatedSession, Timeout.InfiniteTimeSpan);
             Changed?.Invoke();
             return;
@@ -121,8 +119,6 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         _extraProcessName = Path.GetFileNameWithoutExtension(exe);
         _gameNames = GameNamesOf(instance);
         _gameSeen = false;
-        instance.LastPlayedAt = _startedAt;
-        library.SaveInstance(instance);
         _watch = new Timer(_ => Check(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2));
         Changed?.Invoke();
     }
@@ -185,7 +181,10 @@ public sealed class GameRunner(Library library, IIsolation isolation, bool simul
         {
             if (library.FindInstance(instance.Id) is { } saved)
             {
-                saved.TotalPlayed += DateTimeOffset.UtcNow - _startedAt;
+                // Last played is when the session ended, as in Steam (it was the start).
+                var ended = DateTimeOffset.UtcNow;
+                saved.TotalPlayed += ended - _startedAt;
+                saved.LastPlayedAt = ended;
                 library.SaveInstance(saved);
             }
             Running = null;

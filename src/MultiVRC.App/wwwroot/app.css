@@ -350,6 +350,12 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 }
 .server-tagline { margin-top: 10px; font-size: 16px; color: #c9d0dc; text-shadow: 0 2px 12px #000a; }
 .server-actions { display: flex; align-items: center; gap: 12px; margin-top: clamp(14px, 3vh, 26px); flex-wrap: wrap; }
+/* Steam's "Last played / Play time" beside the play button. */
+.play-stats { display: flex; align-items: center; gap: 26px; margin: 0 10px 0 14px; text-shadow: 0 2px 12px #000c; }
+.play-stats > div, .play-stats .with-icon > div { display: flex; flex-direction: column; gap: 2px; }
+.play-stats .with-icon { flex-direction: row; align-items: center; gap: 10px; color: #c9d0dccc; }
+.play-stats span { font: 600 10.5px var(--display); text-transform: uppercase; letter-spacing: .1em; color: #c9d0dccc; }
+.play-stats b { font: 600 13.5px var(--display); color: #e8ecf2; }
 .play {
     position: relative; overflow: hidden; min-width: 168px; justify-content: center; padding: 14px 30px; border-radius: 14px;
     font: 800 17px var(--display); letter-spacing: .03em; color: #07090c; border: 0;
@@ -383,14 +389,7 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 .tag.ok { color: var(--mint); }
 .tag.mod { color: var(--sky); }
 
-.news-row { margin-top: auto; display: grid; grid-template-columns: minmax(200px, .9fr) minmax(240px, 1.15fr) minmax(280px, 1.25fr); gap: 18px; align-items: end; }
-.welcome { overflow: hidden; }
-.cover.welcome-art { aspect-ratio: 16 / 8; max-height: 22vh; width: 100%; border-radius: 0; place-items: end start; }
-.welcome-stats { display: flex; gap: 18px; padding: 14px; width: 100%; background: linear-gradient(180deg, transparent, #000a); }
-.welcome-stats div { display: flex; flex-direction: column; }
-.welcome-stats b { font: 700 16px var(--display); }
-.welcome-stats span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: #c9d0dccc; }
-.welcome-text { padding: 12px 14px 14px; font: 600 14px var(--display); }
+.news-row { margin-top: auto; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.1fr); gap: 18px; align-items: end; }
 
 .news-list { display: flex; flex-direction: column; gap: 12px; }
 .news-line {
@@ -456,12 +455,10 @@ button.round.stop { background: #0c1a14; color: var(--mint); border-color: var(-
 
 @media (max-width: 1100px) {
     .news-row { grid-template-columns: 1fr 1fr; }
-    .welcome { display: none; }
 }
 
 @media (max-height: 880px) {
     .server-badge { display: none; }
-    .cover.welcome-art { aspect-ratio: 16 / 7; }
     .news-line { padding: 6px; }
     .news-thumb { width: 96px; }
 }

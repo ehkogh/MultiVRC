@@ -210,6 +210,8 @@ public sealed class CoreTests : IDisposable
 
         runner.Launch(instance);
         Assert.Equal(instance.Id, runner.Running?.Id);
+        // Last played is when a session ends, not when it starts.
+        Assert.Null(_library.FindInstance(instance.Id)!.LastPlayedAt);
         Assert.Null(isolation.Current);
         Assert.False(FileLinks.IsJunction(DataFolder));
         Assert.True(File.Exists(Path.Combine(DataFolder, "mine.txt")));
