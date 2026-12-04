@@ -763,6 +763,8 @@ body.reordering [data-tip]::after { display: none; }
 .settings-tab.on { background: rgba(255, 255, 255, .08); color: var(--text); }
 .settings-body { max-width: 720px; animation: page-in .25s ease-out backwards; }
 .settings-title { font: 700 24px var(--display); margin: 0 0 16px; }
+.settings-subtitle { font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 22px 4px 10px; }
+.setting .progress { margin-top: 8px; }
 .setting {
     display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 8px;
     background: rgba(12, 14, 20, .62); border: 1px solid var(--line); border-radius: 14px;

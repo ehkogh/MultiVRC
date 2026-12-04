@@ -93,6 +93,8 @@ public sealed class LauncherState : IDisposable
         Paths = new LauncherPaths(options.DataDir);
         Paths.EnsureCreated();
         Library = new Library(Paths, http);
+        // Builds left behind (by older versions, or a download whose instance was never made).
+        if (!Demo) _ = Task.Run(() => { try { Library.PruneUnusedBuilds(TimeSpan.FromDays(1)); } catch (IOException) { } catch (UnauthorizedAccessException) { } });
         if (Demo) DemoData.Seed(Paths, Library);
         Settings = JsonFiles.Read<Settings>(Paths.SettingsFile) ?? new Settings();
         if (OperatingSystem.IsWindows())

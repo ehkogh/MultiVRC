@@ -52,8 +52,10 @@ public sealed class CoreTests : IDisposable
         Assert.Equal("original", File.ReadAllText(Path.Combine(_paths.BuildFiles(build.Id), "VRChat_Data", "level0")));
         Assert.Equal([Path.Combine("BepInEx", "config", "x.cfg"), Path.Combine("VRChat_Data", "level0")], _library.AddedFiles(instance));
 
+        // Its build goes with it (nothing else uses it); the imported folder itself is untouched.
         _library.DeleteInstance(instance.Id, NewIsolation());
-        Assert.True(File.Exists(Path.Combine(_paths.BuildFiles(build.Id), "VRChat.exe")));
+        Assert.Null(_library.FindBuild(build.Id));
+        Assert.Equal("exe", File.ReadAllText(Path.Combine(_root, "steam-build", "VRChat.exe")));
     }
 
     [Fact]

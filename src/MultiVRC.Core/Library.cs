@@ -44,6 +44,26 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
         FileLinks.DeleteTree(paths.BuildDir(id));
     }
 
+    /// <summary>Deletes the build if no instance uses it any more. Returns whether it did.</summary>
+    public bool DeleteIfUnused(string buildId)
+    {
+        if (FindBuild(buildId) is null || Instances().Any(i => i.BuildId == buildId)) return false;
+        FileLinks.DeleteTree(paths.BuildDir(buildId));
+        return true;
+    }
+
+    /// <summary>
+    /// Deletes builds no instance uses that were added longer ago than <paramref name="unusedFor"/>
+    /// (a fresh download or import waits for its instance to be made).
+    /// </summary>
+    public List<Build> PruneUnusedBuilds(TimeSpan unusedFor)
+    {
+        var used = Instances().Select(i => i.BuildId).ToHashSet();
+        var gone = Builds().Where(b => !used.Contains(b.Id) && DateTimeOffset.UtcNow - b.AddedAt > unusedFor).ToList();
+        foreach (var build in gone) FileLinks.DeleteTree(paths.BuildDir(build.Id));
+        return gone;
+    }
+
     public List<Instance> Instances() => [.. Folders(paths.Instances).Select(d => JsonFiles.Read<Instance>(Path.Combine(d, "instance.json"))).OfType<Instance>()
         .OrderBy(i => i.SortOrder).ThenBy(i => i.CreatedAt)];
 
@@ -168,6 +188,7 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
         FileLinks.LinkTree(paths.BuildFiles(build.Id), staging, ct: ct);
         FileLinks.DeleteTree(game);
         Directory.Move(staging, game);
+        var previous = instance.BuildId;
         instance.BuildId = build.Id;
         if (template is not null && instance.Kind == InstanceKind.Modded)
         {
@@ -175,6 +196,8 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
             instance.TemplateVersion = template.Version;
         }
         SaveInstance(instance);
+        // The build it left (an update's old one) goes once nothing else uses it.
+        if (previous != build.Id) DeleteIfUnused(previous);
     }
 
     public IReadOnlyList<TemplatePlayMode> PlayModesOf(Instance instance) =>
@@ -194,8 +217,11 @@ public sealed class Library(LauncherPaths paths, HttpClient http)
     public void DeleteInstance(string id, IIsolation isolation)
     {
         if (isolation.Current?.InstanceId == id) throw new InvalidOperationException("That instance is running.");
+        var buildId = FindInstance(id)?.BuildId;
         FileLinks.DeleteTree(paths.InstanceDir(id));
         isolation.ForgetInstance(id);
+        // Its build goes too once nothing else uses it.
+        if (buildId is not null) DeleteIfUnused(buildId);
     }
 
     public Instance DuplicateInstance(string id, string name)

@@ -54,7 +54,27 @@ public sealed class UpdateTests : IDisposable
         Assert.Equal("new", File.ReadAllText(Path.Combine(_paths.InstanceGame(instance.Id), "VRChat.exe")));
         Assert.Equal("kept", File.ReadAllText(Path.Combine(_paths.InstanceData(instance.Id), "output_log.txt")));
         Assert.Empty(await updates.CheckAsync());
-        Assert.Equal("old", File.ReadAllText(Path.Combine(_paths.BuildFiles(old.Id), "VRChat.exe")));
+        // Nothing uses the old build any more: it's gone.
+        Assert.Null(_library.FindBuild(old.Id));
+    }
+
+    [Fact]
+    public async Task A_build_stays_while_any_instance_uses_it_and_old_unused_ones_are_pruned()
+    {
+        var shared = SteamBuild("111", "public", "old");
+        var a = await _library.CreateInstanceAsync("A", shared.Id, null);
+        await _library.CreateInstanceAsync("B", shared.Id, null);
+        _library.DeleteInstance(a.Id, new PrefixIsolation(_paths));
+        Assert.NotNull(_library.FindBuild(shared.Id));
+
+        var fresh = SteamBuild("333", "public", "fresh");
+        var stale = SteamBuild("444", "public", "stale");
+        stale.AddedAt = DateTimeOffset.UtcNow.AddDays(-2);
+        _library.SaveBuild(stale);
+        var gone = _library.PruneUnusedBuilds(TimeSpan.FromDays(1));
+        Assert.Equal([stale.Id], gone.Select(b => b.Id));
+        Assert.NotNull(_library.FindBuild(fresh.Id));
+        Assert.NotNull(_library.FindBuild(shared.Id));
     }
 
     [Fact]

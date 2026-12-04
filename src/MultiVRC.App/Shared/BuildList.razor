@@ -1,0 +1,121 @@
+@implements IDisposable
+@inject LauncherState State
+@inject Toasts Messages
+
+@* The game builds instances run from, in Settings → Storage. MultiVRC deletes a build once no
+   instance uses it, so this is only for looking, and for adding one a Custom instance can use. *@
+
+@if (State.CurrentDownload is { } download)
+{
+    <div class="setting">
+        <div class="setting-text">
+            <b>@(download.Finished ? (download.Result is not null ? "Downloaded" : "Download stopped") : "Downloading") @download.Name</b>
+            <span>@(download.Error ?? download.Status)</span>
+            <div class="progress"><span style="width:@(download.Percent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+        </div>
+        @if (!download.Finished) { <button class="secondary small" @onclick="download.Cancel">Cancel</button> }
+        else { <button class="secondary small" @onclick="State.DismissDownload">Dismiss</button> }
+    </div>
+}
+
+@foreach (var build in _builds)
+{
+    var users = _instances.Where(i => i.BuildId == build.Id).Select(i => i.Name).ToList();
+    <div class="setting">
+        <div class="setting-text">
+            <b>@build.Name @if (build.Version.Length > 0 && build.Version != build.Name) { <span class="version">@build.Version</span> }</b>
+            <span class="clip">@Format.Size(build.SizeBytes) · @(users.Count == 0 ? "not used yet" : string.Join(", ", users))</span>
+        </div>
+        <button class="secondary small" @onclick="() => WindowActions.OpenFolder(State.Paths.BuildFiles(build.Id))">Folder</button>
+    </div>
+}
+
+<div class="setting">
+    <div class="setting-text"><b>Add a build</b><span>For a Custom instance. Builds nothing uses are deleted by themselves.</span></div>
+    <button class="secondary small" disabled="@(State.CurrentDownload is { Finished: false })" @onclick="() => _downloading = true">From Steam</button>
+    <button class="secondary small" @onclick="OpenImport">Import a folder</button>
+</div>
+
+<SteamDownloadDialog @bind-Open="_downloading" />
+
+<Modal @bind-Open="_importing" Title="Import a game folder">
+    <ChildContent>
+        <p class="small muted">Makes a build of a VRChat folder already on this PC. On the same drive its files are linked, not copied.</p>
+        <label>Folder</label>
+        <div class="input-group">
+            <input @bind="_folder" placeholder="…\steamapps\content\app_438100\2026" />
+            <button class="secondary" @onclick="PickFolderAsync">Browse</button>
+        </div>
+        <div class="field-row">
+            <div><label>Name</label><input @bind="_name" /></div>
+            <div><label>Version</label><input @bind="_version" placeholder="2026.4.1p1-1937" /></div>
+        </div>
+        @if (_progress is not null) { <div class="hint">@_progress</div> }
+    </ChildContent>
+    <Footer>
+        <span class="spacer"></span>
+        <button class="secondary" @onclick="() => _importing = false">Cancel</button>
+        <button disabled="@(_busy || _folder.Length == 0)" @onclick="ImportAsync">@(_busy ? "Importing…" : "Import")</button>
+    </Footer>
+</Modal>
+
+@code {
+    private List<Build> _builds = [];
+    private List<Instance> _instances = [];
+    private bool _downloading, _importing, _busy;
+    private string _name = "", _version = "", _folder = "";
+    private string? _progress;
+    private ActiveDownload? _announced;
+
+    protected override void OnInitialized()
+    {
+        Load();
+        State.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        Load();
+        if (State.CurrentDownload is { Finished: true } done && !ReferenceEquals(done, _announced))
+        {
+            _announced = done;
+            if (done.Result is { } build) Messages.Ok($"{build.Name} is ready.");
+            else if (done.Error is { } error && error != "Cancelled.") Messages.Error($"{done.Name} did not download: {error}");
+        }
+        StateHasChanged();
+    });
+
+    private void Load()
+    {
+        _builds = State.Library.Builds();
+        _instances = State.Library.Instances();
+    }
+
+    private void OpenImport()
+    {
+        _folder = _name = _version = "";
+        _progress = null;
+        _importing = true;
+    }
+
+    private async Task PickFolderAsync()
+    {
+        if (await WindowActions.PickFolderAsync("The folder VRChat.exe is in") is { } folder)
+        {
+            _folder = folder;
+            if (_name.Length == 0) _name = Path.GetFileName(folder);
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        _busy = true;
+        var progress = new Progress<(int Done, int Total)>(p => InvokeAsync(() => { _progress = $"{p.Done:N0} of {p.Total:N0} files"; StateHasChanged(); }));
+        var name = _name.Trim().Length > 0 ? _name.Trim() : Path.GetFileName(_folder.TrimEnd('\\', '/'));
+        var ok = await Messages.TryAsync(() => Task.Run(() => State.Library.ImportFolder(_folder.Trim(), name, _version.Trim(), progress)), $"{name} imported.");
+        _busy = false;
+        if (ok) { _importing = false; Load(); }
+    }
+
+    public void Dispose() => State.Changed -= OnChanged;
+}

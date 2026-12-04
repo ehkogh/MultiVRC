@@ -43,7 +43,7 @@ settings or logins. Built with C# and [Photino.Blazor](https://github.com/trypho
 
 | | |
 | --- | --- |
-| **Builds** | Any version of the game, downloaded from Steam by branch or manifest, or imported from a folder. Updates only fetch what changed. |
+| **Builds** | Any version of the game, downloaded from Steam by branch or manifest, or imported from a folder. Updates only fetch what changed, and a build no instance uses any more is deleted. They live under Settings → Storage. |
 | **Instances** | One setup of a build. Instances hardlink their build's files, so ten of them take the space of one. |
 | **Isolation** | Every instance keeps its own data, settings and saved login. They swap in at launch and back when the game closes, even after a crash. |
 | **Templates** | A server's ready-made setup (build, loader, plugins, config, arguments) plus its look: art, news and links. Installed from one URL. |
