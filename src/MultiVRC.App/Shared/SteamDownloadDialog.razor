@@ -11,7 +11,6 @@
         }
         else if (_step == Step.SignIn)
         {
-            <p class="small muted">VRChat's builds come from Steam, so the account needs VRChat in its library (it is free). The launcher keeps the sign-in encrypted for your Windows account; it never keeps your password.</p>
             <div class="steam-signin">
                 <div class="steam-form">
                     @if (_guard is { } guard)
@@ -48,11 +47,9 @@
                 <div class="steam-or"><span>or</span></div>
                 <div class="steam-qr">
                     <div class="qr-frame @(_qrImage is null ? "loading" : "")">
-                        @if (_qrImage is { } image) { <img src="@image" alt="Steam sign-in QR code" draggable="false" /> }
+                        @if (_qrImage is { } image) { <img src="@image" alt="Scan with the Steam app to sign in" title="Scan with the Steam app on your phone (the shield tab)" draggable="false" /> }
                         else { <span class="spinner"></span> }
                     </div>
-                    <b>Sign in with the Steam app</b>
-                    <div class="small muted">Open the Steam app on your phone, tap the shield, and scan this code.</div>
                     @if (_qrError is not null) { <div class="form-error">@_qrError <button class="link" @onclick="StartQr">Try again</button></div> }
                 </div>
             </div>
