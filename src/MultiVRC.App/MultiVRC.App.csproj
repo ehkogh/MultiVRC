@@ -25,7 +25,7 @@
 
   <ItemGroup>
     <PackageReference Include="Photino.Blazor" Version="4.0.13" />
-    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <!-- WinForms brings its own on Windows. -->
     <PackageReference Include="System.Drawing.Common" Version="8.0.34" Condition="'$(IsWindowsBuild)' != 'true'" />
   </ItemGroup>
